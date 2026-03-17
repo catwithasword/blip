@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Albums - VisionGallery{% endblock %}
+
+{% block extra_css %}
+.album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.album-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid #eee;
+}
+
+.album-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+
+.album-cover {
+    height: 180px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+}
+
+.album-info {
+    padding: 1.5rem;
+}
+
+.album-info h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--text-main);
+}
+
+.album-info p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>My Albums</h1>
+    <button class="btn" onclick="document.getElementById('albumModal').style.display='flex'">
+        + Create Album
+    </button>
+</div>
+
+<div class="album-grid">
+    {% for album in albums %}
+    <a href="{{ url_for('view_album', album_id=album.id) }}" class="album-card">
+        <div class="album-cover">📁</div>
+        <div class="album-info">
+            <h3>{{ album.name }}</h3>
+            <p>{{ album.description or 'No description' }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Create Album Modal -->
+<div id="albumModal" class="modal">
+    <div class="modal-content glass-panel">
+        <h2>Create New Album</h2>
+        <form action="{{ url_for('create_album') }}" method="POST">
+            <div class="form-group">
+                <label>Album Name</label>
+                <input type="text" name="name" required placeholder="e.g. Summer Vacation">
+            </div>
+            <div class="form-group">
+                <label>Description (Optional)</label>
+                <textarea name="description" rows="3"></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn" style="background: #ccc;" onclick="document.getElementById('albumModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

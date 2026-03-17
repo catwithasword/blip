@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ album.name }} - VisionGallery{% endblock %}
+
+{% block extra_css %}
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.image-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.image-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+}
+
+.image-details {
+    padding: 1rem;
+}
+
+.caption-box {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    min-height: 2.5em;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.ai-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--primary);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    opacity: 0.9;
+}
+
+.loader {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('index') }}" style="text-decoration: none; color: var(--primary);">&larr; Back to Albums</a>
+    <h1 style="margin-top: 1rem;">{{ album.name }}</h1>
+    <p>{{ album.description }}</p>
+</div>
+
+{% if not images %}
+<div class="glass-panel" style="text-align: center; padding: 4rem;">
+    <p style="font-size: 1.2rem; color: var(--text-muted);">No images in this album yet.</p>
+    <a href="{{ url_for('upload') }}?album_id={{ album.id }}" class="btn" style="margin-top: 1.5rem;">Upload Images</a>
+</div>
+{% else %}
+<div class="image-grid">
+    {% for image in images %}
+    <div class="image-card" id="card-{{ image.id }}">
+        <img src="{{ url_for('uploaded_file', filename=image.filename) }}" alt="{{ image.original_name }}">
+        {% if image.caption %}
+        <div class="ai-badge">AI Captioned</div>
+        {% endif %}
+        <div class="image-details">
+            <div class="caption-box" id="caption-{{ image.id }}">
+                {{ image.caption or 'No caption yet...' }}
+            </div>
+            <button class="btn btn-sm" onclick="generateCaption({{ image.id }})" id="btn-{{ image.id }}">
+                🤖 {{ 'Regenerate' if image.caption else 'Generate AI Caption' }}
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function generateCaption(imageId) {
+    const btn = document.getElementById(`btn-${imageId}`);
+    const box = document.getElementById(`caption-${imageId}`);
+    
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Thinking...';
+    
+    try {
+        const response = await fetch(`/generate-caption/${imageId}`, {
+            method: 'POST'
+        });
+        const data = await response.json();
+        
+        if (data.caption) {
+            box.textContent = data.caption;
+            // Add badge if not exists
+            const card = document.getElementById(`card-${imageId}`);
+            if (!card.querySelector('.ai-badge')) {
+                const badge = document.createElement('div');
+                badge.className = 'ai-badge';
+                badge.textContent = 'AI Captioned';
+                card.appendChild(badge);
+            }
+            btn.innerHTML = '🤖 Regenerate';
+        } else {
+            alert(data.error || 'Failed to generate caption');
+            btn.innerHTML = originalText;
+        }
+    } catch (err) {
+        console.error(err);
+        alert('An error occurred.');
+        btn.innerHTML = originalText;
+    } finally {
+        btn.disabled = false;
+    }
+}
+</script>
+{% endblock %}

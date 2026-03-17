@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Personal Gallery{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+          --primary: #4f46e5;
+          --primary-hover: #4338ca;
+          --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+          --glass-bg: rgba(255, 255, 255, 0.7);
+          --glass-border: rgba(255, 255, 255, 0.3);
+          --text-main: #1f2937;
+          --text-muted: #6b7280;
+          --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+      }
+
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+
+      body {
+          font-family: 'Inter', sans-serif;
+          background: var(--bg-gradient);
+          background-attachment: fixed;
+          color: var(--text-main);
+          min-height: 100vh;
+          line-height: 1.6;
+      }
+
+      .navbar {
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          background: var(--glass-bg);
+          border-bottom: 1px solid var(--glass-border);
+          padding: 1rem 2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          position: sticky;
+          top: 0;
+          z-index: 1000;
+      }
+
+      .navbar-brand {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--primary);
+          text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
+
+      .nav-links {
+          display: flex;
+          gap: 1.5rem;
+      }
+
+      .nav-links a {
+          text-decoration: none;
+          color: var(--text-main);
+          font-weight: 500;
+          transition: color 0.3s ease;
+      }
+
+      .nav-links a:hover {
+          color: var(--primary);
+      }
+
+      .btn {
+          background: var(--primary);
+          color: white;
+          padding: 0.6rem 1.2rem;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: 600;
+          transition: all 0.3s ease;
+          border: none;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+      }
+
+      .btn:hover {
+          background: var(--primary-hover);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      }
+
+      .container {
+          max-width: 1200px;
+          margin: 2rem auto;
+          padding: 0 1rem;
+      }
+
+      .glass-panel {
+          background: var(--glass-bg);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          border: 1px solid var(--glass-border);
+          border-radius: 16px;
+          padding: 2rem;
+          box-shadow: var(--card-shadow);
+      }
+
+      h1, h2, h3 {
+          margin-bottom: 1.5rem;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+
+      .fade-in {
+          animation: fadeIn 0.5s ease forwards;
+      }
+
+      {% block extra_css %}{% endblock %}
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a href="{{ url_for('index') }}" class="navbar-brand">
+        <span>🖼️</span> VisionGallery
+      </a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}">Albums</a>
+        <a href="{{ url_for('upload') }}" class="btn">Upload Images</a>
+      </div>
+    </nav>
+
+    <div class="container fade-in">{% block content %}{% endblock %}</div>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

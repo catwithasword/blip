@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Images - VisionGallery{% endblock %}
+
+{% block extra_css %}
+.upload-form {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.drop-zone {
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: rgba(255,255,255,0.5);
+    margin-bottom: 2rem;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--primary);
+    background: white;
+}
+
+.file-list {
+    margin-bottom: 2rem;
+    max-height: 200px;
+    overflow-y: auto;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.file-item {
+    padding: 0.8rem;
+    border-bottom: 1px solid #f9f9f9;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+}
+{% endblock %}
+
+{% block content %}
+<div class="upload-form glass-panel">
+    <h1>Upload Images</h1>
+    <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="mainUploadForm">
+        <div class="form-group">
+            <label>Select Album</label>
+            <select name="album_id" id="albumSelect" required style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd;">
+                {% for album in albums %}
+                <option value="{{ album.id }}" {% if request.args.get('album_id') == album.id|string %}selected{% endif %}>
+                    {{ album.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="drop-zone" id="dropZone">
+            <p>Drag & Drop images here or click to browse</p>
+            <input type="file" name="files" multiple id="fileInput" accept="image/*" style="display: none;">
+        </div>
+
+        <div id="selectedFiles" class="file-list" style="display: none;"></div>
+
+        <button type="submit" class="btn" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 1rem;">
+            🚀 Start Upload
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const selectedFilesDiv = document.getElementById('selectedFiles');
+
+dropZone.onclick = () => fileInput.click();
+
+dropZone.ondragover = (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+};
+
+dropZone.ondragleave = () => {
+    dropZone.classList.remove('dragover');
+};
+
+dropZone.ondrop = (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    fileInput.files = e.dataTransfer.files;
+    updateFileList();
+};
+
+fileInput.onchange = () => updateFileList();
+
+function updateFileList() {
+    selectedFilesDiv.innerHTML = '';
+    const files = fileInput.files;
+    if (files.length > 0) {
+        selectedFilesDiv.style.display = 'block';
+        for (const file of files) {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.innerHTML = `<span>${file.name}</span> <span style="color: #999;">${(file.size / 1024).toFixed(1)} KB</span>`;
+            selectedFilesDiv.appendChild(item);
+        }
+    } else {
+        selectedFilesDiv.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
